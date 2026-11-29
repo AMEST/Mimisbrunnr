@@ -249,8 +249,12 @@ export default {
         .filter(definition => definition && definition.name && definition.defaultValue != null)
         .map(definition => [definition.name, definition.defaultValue]));
       this.macroDefinition = macroDefinition;
+      const legacyDefaults = macroDefinition.defaultValues || {};
+      const editableNames = new Set(this.paramList.map(param => param.name));
+      const editableDefaults = Object.fromEntries(Object.entries(legacyDefaults)
+        .filter(([name]) => editableNames.has(name)));
       this.currentParams = {
-        ...macroDefinition.defaultValues,
+        ...editableDefaults,
         ...schemaDefaults,
         ...parameters,
         ...macroState?.params
@@ -260,7 +264,7 @@ export default {
         macroId: macroIdOnPage,
         macroIdentifier,
         mode: 'edit',
-        getParams: () => this.currentParams,
+        getParams: () => ({ ...legacyDefaults, ...this.currentParams }),
         setParam: (name, value) => this.$set(this.currentParams, name, value),
         save: () => this.saveParams(),
         openAttachmentPicker: () => this.openAttachmentPicker()
