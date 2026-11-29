@@ -45,7 +45,7 @@ public class SpaBrandingMiddlewareTests : IDisposable
     [Fact]
     public async Task Should_PatchManifestNameAndShortName_WhenManifestRequested()
     {
-        WriteManifest("{\"name\":\"mimisbrunnr\",\"short_name\":\"mimisbrunnr\",\"start_url\":\"./\",\"display\":\"standalone\"}");
+        WriteManifest("{\"name\":\"mimisbrunnr\",\"short_name\":\"mimisbrunnr\",\"start_url\":\"./\",\"display\":\"standalone\",\"background_color\":\"#f4f5f7\",\"theme_color\":\"#f4f5f7\"}");
         var (middleware, config) = Create("My Wiki");
         var context = Context("/manifest.json");
 
@@ -56,6 +56,8 @@ public class SpaBrandingMiddlewareTests : IDisposable
         document.RootElement.GetProperty("name").GetString().Should().Be("My Wiki");
         document.RootElement.GetProperty("short_name").GetString().Should().Be("My Wiki");
         document.RootElement.GetProperty("start_url").GetString().Should().Be("./");
+        document.RootElement.GetProperty("background_color").GetString().Should().Be("#f4f5f7");
+        document.RootElement.GetProperty("theme_color").GetString().Should().Be("#f4f5f7");
         context.Response.ContentType.Should().Be("application/manifest+json; charset=utf-8");
         context.Response.Headers["Cache-Control"].ToString().Should().Be("no-cache, no-store, must-revalidate");
         context.Response.Headers["Pragma"].ToString().Should().Be("no-cache");
