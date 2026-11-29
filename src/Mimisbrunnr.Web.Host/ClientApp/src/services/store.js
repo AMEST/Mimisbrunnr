@@ -13,6 +13,10 @@ export default new Vuex.Store({
       homeMenuClosed: false,
       info: {
         title: 'Mimisbrunnr',
+        headerColor: '#1974d9',
+        headerTextColor: '#ffffff',
+        themeColor: '#f4f5f7',
+        backgroundColor: '#f4f5f7',
         allowAnonymous: false,
         allowHtml: true,
         swaggerEnabled: true,

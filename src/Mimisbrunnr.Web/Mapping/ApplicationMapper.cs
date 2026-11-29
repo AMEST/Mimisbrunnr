@@ -39,6 +39,10 @@ public static partial class ApplicationMapper
         return new QuickstartModel()
         {
             Title = model?.Title ?? "Mimisbrunnr",
+            HeaderColor = model?.HeaderColor ?? "#1974d9",
+            HeaderTextColor = model?.HeaderTextColor ?? "#ffffff",
+            ThemeColor = model?.ThemeColor ?? "#f4f5f7",
+            BackgroundColor = model?.BackgroundColor ?? "#f4f5f7",
             AllowAnonymous = model?.AllowAnonymous ?? false,
             AllowHtml = model?.AllowHtml ?? true,
             SwaggerEnabled = model?.SwaggerEnabled ?? false,

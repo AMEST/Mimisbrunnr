@@ -13,6 +13,31 @@
         </b-form-group>
         <br />
         <b-form-group
+          :description="$t('admin.general.fields.headerColor.description')"
+          :label="$t('admin.general.fields.headerColor.label')"
+        >
+          <b-form-input v-model="info.headerColor" type="color"></b-form-input>
+        </b-form-group>
+        <b-form-group
+          :description="$t('admin.general.fields.headerTextColor.description')"
+          :label="$t('admin.general.fields.headerTextColor.label')"
+        >
+          <b-form-input v-model="info.headerTextColor" type="color"></b-form-input>
+        </b-form-group>
+        <b-form-group
+          :description="$t('admin.general.fields.themeColor.description')"
+          :label="$t('admin.general.fields.themeColor.label')"
+        >
+          <b-form-input v-model="info.themeColor" type="color"></b-form-input>
+        </b-form-group>
+        <b-form-group
+          :description="$t('admin.general.fields.backgroundColor.description')"
+          :label="$t('admin.general.fields.backgroundColor.label')"
+        >
+          <b-form-input v-model="info.backgroundColor" type="color"></b-form-input>
+        </b-form-group>
+        <br />
+        <b-form-group
           :label="$t('admin.general.fields.anonymous.label')"
           :description="$t('admin.general.fields.anonymous.description')"
         >
@@ -106,6 +131,10 @@ export default {
   data: () => ({
     info: {
       title: "",
+      headerColor: "#1974d9",
+      headerTextColor: "#ffffff",
+      themeColor: "#f4f5f7",
+      backgroundColor: "#f4f5f7",
       allowAnonymous: false,
       allowHtml: true,
       userAutoCreation: true,

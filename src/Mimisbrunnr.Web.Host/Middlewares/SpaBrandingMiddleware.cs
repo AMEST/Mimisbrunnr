@@ -1,39 +1,24 @@
-using System.Collections.Concurrent;
-using System.Net;
-using System.Text;
-using System.Text.Json.Nodes;
-using System.Text.RegularExpressions;
 using Microsoft.Net.Http.Headers;
-using Mimisbrunnr.Web.Infrastructure;
 
 namespace Mimisbrunnr.Web.Host.Middlewares;
 
-/// <summary>
-/// Patches the SPA index.html title and manifest.json name/short_name
-/// so that they always match the application title configured in the database.
-/// </summary>
 internal class SpaBrandingMiddleware
 {
-    private const string StaticRootRelativePath = "ClientApp/dist";
-    private const string IndexHtmlFileName = "index.html";
-    private const string ManifestFileName = "manifest.json";
-    private const string DefaultTitle = "Mimisbrunnr wiki";
-
-    private static readonly Regex TitleTag = new(
-        @"<title[^>]*>.*?</title>",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled | RegexOptions.Singleline);
-    private static readonly ConcurrentDictionary<string, string> FileCache = new();
-
     private readonly RequestDelegate _next;
-    private readonly IWebHostEnvironment _environment;
+    private readonly BrandingSnapshotProvider _snapshotProvider;
+    private readonly BrandingArtifactCache _artifactCache;
 
-    public SpaBrandingMiddleware(RequestDelegate next, IWebHostEnvironment environment)
+    public SpaBrandingMiddleware(
+        RequestDelegate next,
+        BrandingSnapshotProvider snapshotProvider,
+        BrandingArtifactCache artifactCache)
     {
         _next = next;
-        _environment = environment;
+        _snapshotProvider = snapshotProvider;
+        _artifactCache = artifactCache;
     }
 
-    public async Task InvokeAsync(HttpContext context, IApplicationConfigurationManager configurationManager)
+    public async Task InvokeAsync(HttpContext context)
     {
         if (!HttpMethods.IsGet(context.Request.Method))
         {
@@ -41,84 +26,51 @@ internal class SpaBrandingMiddleware
             return;
         }
 
-        var path = context.Request.Path.Value ?? string.Empty;
-        if (IsIndexRequest(path))
-        {
-            await ServePatchedIndexAsync(context, configurationManager);
-            return;
-        }
-
-        if (IsManifestRequest(path))
-        {
-            await ServePatchedManifestAsync(context, configurationManager);
-            return;
-        }
-
-        await _next(context);
-    }
-
-    private static bool IsIndexRequest(string path)
-        => path == "/" || path.Equals("/index.html", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsManifestRequest(string path)
-        => path.Equals("/manifest.json", StringComparison.OrdinalIgnoreCase);
-
-    private async Task ServePatchedIndexAsync(HttpContext context, IApplicationConfigurationManager configurationManager)
-    {
-        var html = await GetFileContentAsync(IndexHtmlFileName);
-        if (html is null)
+        var fileName = GetArtifactFileName(context.Request.Path.Value ?? string.Empty);
+        if (fileName is null)
         {
             await _next(context);
             return;
         }
 
-        var title = await GetTitleAsync(configurationManager);
-        html = TitleTag.Replace(html, $"<title>{WebUtility.HtmlEncode(title)}</title>");
-        await WriteAsync(context, "text/html; charset=utf-8", html);
-    }
-
-    private async Task ServePatchedManifestAsync(HttpContext context, IApplicationConfigurationManager configurationManager)
-    {
-        var manifest = await GetFileContentAsync(ManifestFileName);
-        if (manifest is null)
+        var snapshot = await _snapshotProvider.GetAsync(context.RequestAborted);
+        var artifact = await _artifactCache.GetOrBuildAsync(fileName, snapshot, context.RequestAborted);
+        if (artifact is null)
         {
             await _next(context);
             return;
         }
 
-        var title = await GetTitleAsync(configurationManager);
-        if (JsonNode.Parse(manifest) is JsonObject json)
-        {
-            json["name"] = title;
-            json["short_name"] = title;
-            manifest = json.ToJsonString();
-        }
-
-        await WriteAsync(context, "application/manifest+json; charset=utf-8", manifest);
+        await WriteAsync(context, artifact);
     }
 
-    private static async Task<string> GetTitleAsync(IApplicationConfigurationManager configurationManager)
+    private static string GetArtifactFileName(string path)
     {
-        var configuration = await configurationManager.Get();
-        var title = configuration?.Title;
-        return string.IsNullOrWhiteSpace(title) ? DefaultTitle : title.Trim();
+        if (path == "/" || path.Equals("/index.html", StringComparison.OrdinalIgnoreCase))
+            return BrandingPaths.IndexHtmlFileName;
+
+        return path.Equals("/manifest.json", StringComparison.OrdinalIgnoreCase)
+            ? BrandingPaths.ManifestFileName
+            : null;
     }
 
-    private Task<string> GetFileContentAsync(string fileName)
+    private static async Task WriteAsync(HttpContext context, BrandingArtifact artifact)
     {
-        var filePath = Path.Combine(_environment.ContentRootPath, StaticRootRelativePath, fileName);
-        if (!File.Exists(filePath))
-            return Task.FromResult<string>(null);
-        return Task.FromResult(FileCache.GetOrAdd(filePath, path => File.ReadAllText(path, Encoding.UTF8)));
-    }
-
-    private static async Task WriteAsync(HttpContext context, string contentType, string content)
-    {
-        context.Response.ContentType = contentType;
         var headers = context.Response.Headers;
         headers[HeaderNames.CacheControl] = "no-cache, no-store, must-revalidate";
         headers[HeaderNames.Pragma] = "no-cache";
         headers[HeaderNames.Expires] = "0";
-        await context.Response.WriteAsync(content, Encoding.UTF8);
+        headers[HeaderNames.ETag] = artifact.ETag;
+
+        if (context.Request.Headers.TryGetValue(HeaderNames.IfNoneMatch, out var ifNoneMatch) &&
+            ifNoneMatch == artifact.ETag)
+        {
+            context.Response.StatusCode = StatusCodes.Status304NotModified;
+            return;
+        }
+
+        context.Response.ContentType = artifact.ContentType;
+        context.Response.ContentLength = artifact.Content.Length;
+        await context.Response.Body.WriteAsync(artifact.Content, 0, artifact.Content.Length, context.RequestAborted);
     }
 }

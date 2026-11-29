@@ -65,6 +65,11 @@ var applicationInfoTask = http.get('/api/quickstart').then(result => {
     }
     store.commit('changeApplicationInfo', result.data)
     document.title = result.data.title
+    const root = document.documentElement
+    root.style.setProperty('--header-color', result.data.headerColor || '#1974d9')
+    root.style.setProperty('--header-text-color', result.data.headerTextColor || '#ffffff')
+    root.style.setProperty('--theme-color', result.data.themeColor || '#f4f5f7')
+    root.style.setProperty('--background-color', result.data.backgroundColor || '#f4f5f7')
 })
 
 // Restore language settings

@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Mimisbrunnr.DataImport;
 using Mimisbrunnr.DataImport.Confluence;
 using Mimisbrunnr.Persistent;
 using Mimisbrunnr.PageTemplates;
 using Mimisbrunnr.Storage.MongoDb;
 using Mimisbrunnr.Web.Host.Configuration;
+using Mimisbrunnr.Web.Host.Middlewares;
 using Mimisbrunnr.Web.Host.Services;
 using Mimisbrunnr.Web.Host.Services.CacheDecorators;
 using Mimisbrunnr.Web.Host.Services.Features;
@@ -40,6 +42,12 @@ internal class StartupModule : Module
         services.AddSingleton<IFeatureService, FeatureService>();
         services.AddSingleton<ISecurityTokenService, SecurityTokenService>();
         services.AddSingleton<IWikiService, DataImportWikiService>();
+        services.AddSingleton<BrandingState>();
+        services.AddSingleton<BrandingSnapshotProvider>();
+        services.AddSingleton<BrandingArtifactBuilder>();
+        services.AddSingleton<BrandingArtifactCache>();
+        services.Replace(ServiceDescriptor.Singleton<IApplicationConfigurationChangeNotifier, BrandingCacheInvalidator>());
+        services.AddHostedService<BrandingRefreshService>();
         
         ConfigureDistributedCache(services);
     }

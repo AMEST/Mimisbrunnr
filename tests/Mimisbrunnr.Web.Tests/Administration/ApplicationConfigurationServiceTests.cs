@@ -19,13 +19,42 @@ public class ApplicationConfigurationServiceTests
         var configuration = new ApplicationConfiguration { Title = "Old", AllowAnonymous = false };
         A.CallTo(() => configurationManager.Get()).Returns(Task.FromResult(configuration));
         var service = new ApplicationConfigurationService(configurationManager, A.Fake<ISpaceService>(), NullLogger<ApplicationConfigurationService>.Instance);
-        var model = new ApplicationConfigurationModel { Title = "New", AllowAnonymous = true, AllowHtml = true, UserAutoCreation = true };
+        var model = new ApplicationConfigurationModel
+        {
+            Title = "New",
+            HeaderColor = "#111111",
+            HeaderTextColor = "#222222",
+            ThemeColor = "#333333",
+            BackgroundColor = "#444444",
+            AllowAnonymous = true,
+            AllowHtml = true,
+            UserAutoCreation = true
+        };
 
         await service.Update(model, new UserInfo { Email = "admin@example.test" });
 
         configuration.Title.Should().Be("New");
+        configuration.HeaderColor.Should().Be("#111111");
+        configuration.HeaderTextColor.Should().Be("#222222");
+        configuration.ThemeColor.Should().Be("#333333");
+        configuration.BackgroundColor.Should().Be("#444444");
         configuration.AllowAnonymous.Should().BeTrue();
         A.CallTo(() => configurationManager.Configure(configuration)).MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task Should_ReturnDefaultColors_WhenConfigurationHasNoColors()
+    {
+        var configurationManager = A.Fake<IApplicationConfigurationManager>();
+        A.CallTo(() => configurationManager.Get()).Returns(Task.FromResult(new ApplicationConfiguration()));
+        var service = new ApplicationConfigurationService(configurationManager, A.Fake<ISpaceService>(), NullLogger<ApplicationConfigurationService>.Instance);
+
+        var model = await service.Get();
+
+        model.HeaderColor.Should().Be("#1974d9");
+        model.HeaderTextColor.Should().Be("#ffffff");
+        model.ThemeColor.Should().Be("#f4f5f7");
+        model.BackgroundColor.Should().Be("#f4f5f7");
     }
 
     [Fact]

@@ -41,6 +41,10 @@ internal class QuickstartService : IQuickstartService
         
         var applicationUser = await _userManager.GetByEmail(user.Email);
         var configuration = model.ToEntity();
+        configuration.HeaderColor ??= "#1974d9";
+        configuration.HeaderTextColor ??= "#ffffff";
+        configuration.ThemeColor ??= "#f4f5f7";
+        configuration.BackgroundColor ??= "#f4f5f7";
         configuration.UserAutoCreation = true;
         await _applicationConfigurationService.Initialize(configuration, applicationUser);
     }

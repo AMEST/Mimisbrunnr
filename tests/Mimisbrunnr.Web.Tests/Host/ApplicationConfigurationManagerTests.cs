@@ -52,6 +52,20 @@ public class ApplicationConfigurationManagerTests
             .Should().ThrowAsync<InvalidOperationException>();
     }
 
+    [Fact]
+    public async Task Should_NotifyBrandingCache_WhenConfigurationChanged()
+    {
+        var repository = A.Fake<IRepository<ApplicationConfiguration>>();
+        A.CallTo(() => repository.GetAll()).Returns(new[] { new ApplicationConfiguration() }.AsQueryable());
+        var notifier = A.Fake<IApplicationConfigurationChangeNotifier>();
+        var cache = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
+        var manager = new ApplicationConfigurationManager(repository, A.Fake<IUserManager>(), cache, notifier);
+
+        await manager.Configure(new ApplicationConfiguration());
+
+        A.CallTo(() => notifier.NotifyConfigurationChanged()).MustHaveHappenedOnceExactly();
+    }
+
     private static ApplicationConfigurationManager CreateManager(IRepository<ApplicationConfiguration> repository, IUserManager users)
     {
         var cache = new MemoryDistributedCache(Options.Create(new MemoryDistributedCacheOptions()));
