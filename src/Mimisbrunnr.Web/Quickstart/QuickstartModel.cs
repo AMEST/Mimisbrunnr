@@ -14,6 +14,18 @@ public class QuickstartModel
     [MaxLength(32)]
     public string Title { get; set; }
 
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string HeaderColor { get; set; } = "#1974d9";
+
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string HeaderTextColor { get; set; } = "#ffffff";
+
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string ThemeColor { get; set; } = "#f4f5f7";
+
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string BackgroundColor { get; set; } = "#f4f5f7";
+
     /// <summary>
     /// Whether anonymous access is allowed
     /// </summary>

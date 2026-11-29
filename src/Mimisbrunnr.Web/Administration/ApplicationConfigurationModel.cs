@@ -13,6 +13,22 @@ public class ApplicationConfigurationModel
     [Required]
     public string Title { get; set; }
 
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string HeaderColor { get; set; }
+
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string HeaderTextColor { get; set; }
+
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string ThemeColor { get; set; }
+
+    [Required]
+    [RegularExpression("^#[0-9a-fA-F]{6}$")]
+    public string BackgroundColor { get; set; }
+
     /// <summary>
     /// Whether anonymous access is allowed
     /// </summary>

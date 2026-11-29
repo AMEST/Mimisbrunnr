@@ -116,6 +116,22 @@
                         "label": "Enter title",
                         "description": "The title of your wiki instance."
                     },
+                    "headerColor": {
+                        "label": "Header color",
+                        "description": "Background color of the top navigation bar."
+                    },
+                    "headerTextColor": {
+                        "label": "Header text color",
+                        "description": "Text color of the top navigation bar."
+                    },
+                    "themeColor": {
+                        "label": "Android theme color",
+                        "description": "Color of the Android status and navigation bars."
+                    },
+                    "backgroundColor": {
+                        "label": "Splash background color",
+                        "description": "Background color used by the installed app."
+                    },
                     "anonymous": {
                         "label": "Publish mode",
                         "description": "Allow unauthorized (anonymous) users to read public wiki information",
@@ -664,6 +680,22 @@
                     "title": {
                         "label": "Введите заголовок",
                         "description": "Заголовок вашего экземпляра вики."
+                    },
+                    "headerColor": {
+                        "label": "Цвет шапки",
+                        "description": "Фон верхней панели навигации."
+                    },
+                    "headerTextColor": {
+                        "label": "Цвет текста шапки",
+                        "description": "Цвет текста в верхней панели навигации."
+                    },
+                    "themeColor": {
+                        "label": "Цвет темы Android",
+                        "description": "Цвет верхней панели связи и уведомлений и панели навигации Android."
+                    },
+                    "backgroundColor": {
+                        "label": "Фон заставки",
+                        "description": "Фон установленного приложения во время запуска."
                     },
                     "anonymous": {
                         "label": "Режим доступности",

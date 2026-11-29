@@ -244,13 +244,13 @@ export default {
 
 <style scoped>
 .search-input {
-  color: white !important;
-  background-color: #1974d9 !important;
+  color: var(--header-text-color) !important;
+  background-color: var(--header-color) !important;
   border: unset !important;
 }
 .search-input-button {
-  background-color: #1974d9 !important;
-  border-color: #1974d9 !important;
+  background-color: var(--header-color) !important;
+  border-color: var(--header-color) !important;
 }
 .create-button {
   margin-left: 7px;

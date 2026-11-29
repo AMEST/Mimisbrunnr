@@ -80,6 +80,10 @@ export default {
   text-align: center;
   color: #2c3e50;
   --header-height: 56px;
+  --header-color: #1974d9;
+  --header-text-color: #ffffff;
+  --theme-color: #f4f5f7;
+  --background-color: #f4f5f7;
 }
 
 #nav {
@@ -116,9 +120,17 @@ body {
   height: 100% !important;
   overflow: hidden !important;
 }
+#header-nav.navbar.bg-primary {
+  background-color: var(--header-color) !important;
+}
+#header-nav.navbar-dark .navbar-brand,
+#header-nav.navbar-dark .navbar-nav .nav-link,
+#header-nav.navbar-dark .navbar-text {
+  color: var(--header-text-color);
+}
 .badge-primary {
   color: #fff;
-  background-color: #007bff;
+  background-color: var(--header-color);
 }
 .search-field {
   font-weight: bold;

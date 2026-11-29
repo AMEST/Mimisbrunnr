@@ -64,6 +64,8 @@ static void DisableCaching(StaticFileResponseContext context)
     }
 }
 
+app.UseSpaBrandingMiddleware();
+
 app.UseSpaStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = DisableCaching

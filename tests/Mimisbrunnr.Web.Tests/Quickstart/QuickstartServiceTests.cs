@@ -49,11 +49,23 @@ public class QuickstartServiceTests
     [Fact]
     public async Task Should_ReturnConfiguration_WhenGettingQuickstart()
     {
-        A.CallTo(() => _configuration.Get()).Returns(Task.FromResult(new Mimisbrunnr.Web.Infrastructure.Contracts.ApplicationConfiguration { Title = "Wiki", UserAutoCreation = true }));
+        A.CallTo(() => _configuration.Get()).Returns(Task.FromResult(new Mimisbrunnr.Web.Infrastructure.Contracts.ApplicationConfiguration
+        {
+            Title = "Wiki",
+            HeaderColor = "#111111",
+            HeaderTextColor = "#222222",
+            ThemeColor = "#333333",
+            BackgroundColor = "#444444",
+            UserAutoCreation = true
+        }));
 
         var result = await _service.Get();
 
         result.Title.Should().Be("Wiki");
+        result.HeaderColor.Should().Be("#111111");
+        result.HeaderTextColor.Should().Be("#222222");
+        result.ThemeColor.Should().Be("#333333");
+        result.BackgroundColor.Should().Be("#444444");
     }
 
     [Fact]

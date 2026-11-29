@@ -40,7 +40,12 @@ namespace Mimisbrunnr.Web.Administration
         public async Task<ApplicationConfigurationModel> Get()
         {
             var configuration = await _configurationManager.Get();
-            return configuration.ToModel();
+            var model = configuration.ToModel();
+            model.HeaderColor ??= "#1974d9";
+            model.HeaderTextColor ??= "#ffffff";
+            model.ThemeColor ??= "#f4f5f7";
+            model.BackgroundColor ??= "#f4f5f7";
+            return model;
         }
 
         /// <summary>
@@ -52,6 +57,10 @@ namespace Mimisbrunnr.Web.Administration
         {
             var configuration = await _configurationManager.Get();
             configuration.Title = model.Title;
+            configuration.HeaderColor = model.HeaderColor;
+            configuration.HeaderTextColor = model.HeaderTextColor;
+            configuration.ThemeColor = model.ThemeColor;
+            configuration.BackgroundColor = model.BackgroundColor;
             configuration.AllowAnonymous = model.AllowAnonymous;
             configuration.UserAutoCreation = model.UserAutoCreation;
             configuration.AllowHtml = model.AllowHtml;
