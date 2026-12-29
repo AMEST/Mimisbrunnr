@@ -396,6 +396,22 @@
                 "paramsEmpty": "The macro has no parameters that can be configured or changed",
                 "save": "Save",
                 "cancel": "Cancel",
+                "showAdvanced": "Show advanced parameters",
+                "selectAttachment": "Select",
+                "invalidParams": "Invalid macro parameters",
+                "attachmentPicker": {
+                    "title": "Select attachment",
+                    "loading": "Loading...",
+                    "empty": "No attachments",
+                    "loadHttpError": "Error when loading attachments (status: {status})",
+                    "loadFailed": "Failed to load attachments"
+                },
+                "validation": {
+                    "required": "{label} is required",
+                    "invalid": "{label} has an invalid value",
+                    "invalidPattern": "Invalid validation pattern for {label}",
+                    "invalidJson": "{label} must be valid JSON"
+                },
                 "errors": {
                     "editFailed": "Macro edit failed",
                     "saveFailed": "Macro saving failed"
@@ -526,6 +542,51 @@
         "newPage": {
             "defaultTitle": "New page",
             "defaultContent": "_Add your information here_"
+        },
+        "plugins": {
+            "default": {
+                "attachmentViewer": {
+                    "pageUnavailable": "Page is not available",
+                    "picker": {
+                        "title": "Files on this page",
+                        "refresh": "Refresh",
+                        "selectedLabel": "Selected:",
+                        "selectedNone": "none",
+                        "loading": "Loading attachments...",
+                        "hint": "Click a file to write its name into the \"Attachment file\" field.",
+                        "empty": "No attachments on this page yet.",
+                        "loadFailed": "Could not load attachments: {error}"
+                    },
+                    "viewer": {
+                        "download": "Download",
+                        "loadingTitle": "Loading attachment...",
+                        "loadingText": "Please wait.",
+                        "noSelection": "No attachment selected",
+                        "notSelectedTitle": "Attachment is not selected",
+                        "notSelectedText": "Open the macro settings and choose a file from this page.",
+                        "previewUnavailableTitle": "Preview is not available",
+                        "imageLoadFailed": "The image could not be loaded. Use Download to open the original file.",
+                        "officeTitle": "Preview is not available for Office documents",
+                        "officeText": "Word, Excel and PowerPoint files cannot be shown in the browser. Use Download to open the original file.",
+                        "otherTitle": "Preview is not available for this file type",
+                        "otherText": "Use Download to open the original file.",
+                        "notFound": "Attachment not found on this page. It may have been renamed or removed.",
+                        "tooLargeTitle": "File is too large for text preview",
+                        "tooLargeText": "Text preview is limited to 2 MB. Use Download to open the original file.",
+                        "loadFailedTitle": "Could not load attachment",
+                        "unknownError": "Unknown error"
+                    },
+                    "kind": {
+                        "image": "Image",
+                        "pdf": "PDF",
+                        "text": "Text",
+                        "audio": "Audio",
+                        "video": "Video",
+                        "office": "Office",
+                        "file": "File"
+                    }
+                }
+            }
         },
         "pageTemplates": {
             "title": "Page Templates",
@@ -946,6 +1007,22 @@
                 "save": "Сохранить",
                 "cancel": "Отмена",
                 "error": "Ошибка редактирования макроса",
+                "showAdvanced": "Показать дополнительные параметры",
+                "selectAttachment": "Выбрать",
+                "invalidParams": "Недопустимые параметры макроса",
+                "attachmentPicker": {
+                    "title": "Выбрать вложение",
+                    "loading": "Загрузка...",
+                    "empty": "Нет вложений",
+                    "loadHttpError": "Ошибка загрузки вложений (статус: {status})",
+                    "loadFailed": "Не удалось загрузить вложения"
+                },
+                "validation": {
+                    "required": "{label}: обязательное поле",
+                    "invalid": "{label}: недопустимое значение",
+                    "invalidPattern": "{label}: недопустимый шаблон проверки",
+                    "invalidJson": "{label}: должно быть корректным JSON"
+                },
                 "errors": {
                     "editFailed": "Ошибка при попытке редактирования макроса",
                     "saveFailed": "Ошибка сохранения макроса"
@@ -1076,6 +1153,51 @@
         "newPage": {
             "defaultTitle": "Новая страница",
             "defaultContent": "_Добавьте свою информацию сюда_"
+        },
+        "plugins": {
+            "default": {
+                "attachmentViewer": {
+                    "pageUnavailable": "Страница недоступна",
+                    "picker": {
+                        "title": "Файлы на этой странице",
+                        "refresh": "Обновить",
+                        "selectedLabel": "Выбрано:",
+                        "selectedNone": "нет",
+                        "loading": "Загрузка вложений...",
+                        "hint": "Нажмите на файл, чтобы подставить его имя в поле «Файл вложения».",
+                        "empty": "На этой странице пока нет вложений.",
+                        "loadFailed": "Не удалось загрузить вложения: {error}"
+                    },
+                    "viewer": {
+                        "download": "Скачать",
+                        "loadingTitle": "Загрузка вложения...",
+                        "loadingText": "Пожалуйста, подождите.",
+                        "noSelection": "Вложение не выбрано",
+                        "notSelectedTitle": "Вложение не выбрано",
+                        "notSelectedText": "Откройте настройки макроса и выберите файл с этой страницы.",
+                        "previewUnavailableTitle": "Предпросмотр недоступен",
+                        "imageLoadFailed": "Не удалось загрузить изображение. Используйте «Скачать», чтобы открыть оригинальный файл.",
+                        "officeTitle": "Предпросмотр недоступен для документов Office",
+                        "officeText": "Файлы Word, Excel и PowerPoint нельзя показать в браузере. Используйте «Скачать», чтобы открыть оригинальный файл.",
+                        "otherTitle": "Предпросмотр недоступен для этого типа файлов",
+                        "otherText": "Используйте «Скачать», чтобы открыть оригинальный файл.",
+                        "notFound": "Вложение не найдено на этой странице. Возможно, оно было переименовано или удалено.",
+                        "tooLargeTitle": "Файл слишком большой для текстового предпросмотра",
+                        "tooLargeText": "Текстовый предпросмотр ограничен 2 МБ. Используйте «Скачать», чтобы открыть оригинальный файл.",
+                        "loadFailedTitle": "Не удалось загрузить вложение",
+                        "unknownError": "Неизвестная ошибка"
+                    },
+                    "kind": {
+                        "image": "Изображение",
+                        "pdf": "PDF",
+                        "text": "Текст",
+                        "audio": "Аудио",
+                        "video": "Видео",
+                        "office": "Office",
+                        "file": "Файл"
+                    }
+                }
+            }
         },
         "pageTemplates": {
             "title": "Шаблоны страниц",

@@ -1,6 +1,6 @@
 import http from "@/services/http";
 import { showToast } from "@/services/Utils";
-import { createPluginApi } from "@/services/pluginApi";
+import { createPluginApi, registerRenderPluginApi, withPluginApi } from "@/services/pluginApi";
 import { runScriptElements } from "@/services/scriptRunner";
 /*eslint-disable */
 var PluginService = {
@@ -181,7 +181,8 @@ var PluginService = {
                     context.params = { ...context.params, [name]: value };
                 }
             });
-            runScriptElements(div, api);
+            registerRenderPluginApi(div, api);
+            withPluginApi(api, () => runScriptElements(div, api));
         });
     }
 }

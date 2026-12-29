@@ -9,7 +9,7 @@
     >
       <b-form v-if="currentParams && (hasParams || customEditorHtml)" @submit.prevent="() => {}">
         <b-form-checkbox v-if="hasAdvanced" v-model="showAdvanced" class="mb-3">
-          Show advanced parameters
+          {{ $t('pageEditor.macroEditor.showAdvanced') }}
         </b-form-checkbox>
         <template v-for="(param, index) in visibleParams">
           <div
@@ -31,7 +31,7 @@
               ></b-form-input>
               <b-input-group-append>
                 <b-button variant="outline-secondary" @click="pickAttachmentFor(param.name)">
-                  Select
+                  {{ $t('pageEditor.macroEditor.selectAttachment') }}
                 </b-button>
               </b-input-group-append>
             </b-input-group>
@@ -104,13 +104,15 @@
 
     <b-modal
       id="macro-attachment-picker"
-      title="Select attachment"
+      :title="$t('pageEditor.macroEditor.attachmentPicker.title')"
       size="md"
       @hidden="onPickerHidden"
     >
-      <b-alert v-if="attachmentPickerLoading" show variant="light">Loading...</b-alert>
+      <b-alert v-if="attachmentPickerLoading" show variant="light">
+        {{ $t('pageEditor.macroEditor.attachmentPicker.loading') }}
+      </b-alert>
       <b-alert v-else-if="attachmentPickerItems.length === 0" show variant="light">
-        No attachments
+        {{ $t('pageEditor.macroEditor.attachmentPicker.empty') }}
       </b-alert>
       <b-list-group v-else>
         <b-list-group-item
@@ -124,7 +126,7 @@
       </b-list-group>
       <template #modal-footer>
         <b-button variant="secondary" @click="cancelAttachmentPicker">
-          Cancel
+          {{ $t('pageEditor.macroEditor.cancel') }}
         </b-button>
       </template>
     </b-modal>
@@ -137,6 +139,12 @@ import PluginService from '@/services/pluginService';
 import { showToast } from '@/services/Utils';
 import { setPluginApiContext, clearPluginApiContext } from '@/services/pluginApi';
 import { runScriptElements } from '@/services/scriptRunner';
+import {
+  buildParamList,
+  resolveInitialParams,
+  validateMacroParams,
+  serializeMacroParams
+} from '@/services/macroParams';
 
 export default {
   name: 'MacroParamEdit',
@@ -173,40 +181,7 @@ export default {
   },
   computed: {
     paramList() {
-      const definitions = this.macroDefinition && this.macroDefinition.paramDefinitions
-        ? this.macroDefinition.paramDefinitions
-        : [];
-      if (definitions.length > 0) {
-        return definitions
-          .filter(definition => definition && definition.name)
-          .map(definition => ({
-            name: definition.name,
-            type: (definition.type || 'text').toLowerCase(),
-            label: definition.label || definition.name,
-            help: definition.help || '',
-            rows: definition.rows || 3,
-            pattern: definition.pattern || '',
-            required: !!definition.required,
-            advanced: !!definition.advanced,
-            group: definition.group || '',
-            options: definition.options || []
-          }));
-      }
-      const params = this.macroDefinition && this.macroDefinition.params
-        ? this.macroDefinition.params
-        : [];
-      return params.map(name => ({
-        name,
-        type: 'textarea',
-        label: name,
-        help: '',
-        rows: 3,
-        pattern: '',
-        required: false,
-        advanced: false,
-        group: '',
-        options: []
-      }));
+      return buildParamList(this.macroDefinition);
     },
     visibleParams() {
       return this.paramList.filter(param => !param.advanced || this.showAdvanced);
@@ -245,20 +220,9 @@ export default {
       if (generation !== this.loadGeneration || !macroDefinition) return;
       if (macroDefinition.storeParamsInDatabase && !macroState) return;
 
-      const schemaDefaults = Object.fromEntries((macroDefinition.paramDefinitions || [])
-        .filter(definition => definition && definition.name && definition.defaultValue != null)
-        .map(definition => [definition.name, definition.defaultValue]));
       this.macroDefinition = macroDefinition;
-      const legacyDefaults = macroDefinition.defaultValues || {};
-      const editableNames = new Set(this.paramList.map(param => param.name));
-      const editableDefaults = Object.fromEntries(Object.entries(legacyDefaults)
-        .filter(([name]) => editableNames.has(name)));
-      this.currentParams = {
-        ...editableDefaults,
-        ...schemaDefaults,
-        ...parameters,
-        ...macroState?.params
-      };
+      const { legacyDefaults, params: initialParams } = resolveInitialParams(macroDefinition, parameters, macroState);
+      this.currentParams = initialParams;
       const api = setPluginApiContext({
         pageId,
         macroId: macroIdOnPage,
@@ -293,41 +257,21 @@ export default {
       return this.visibleParams[index].group !== this.visibleParams[index - 1].group;
     },
     validateParams() {
-      for (const param of this.paramList) {
-        const value = this.currentParams[param.name];
-        const isEmpty = value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
-        if (param.required && isEmpty) return `${param.label} is required`;
-        if (!isEmpty && param.pattern) {
-          try {
-            if (!new RegExp(param.pattern).test(String(value))) {
-              return `${param.label} has an invalid value`;
-            }
-          } catch (error) {
-            return `Invalid validation pattern for ${param.label}`;
-          }
-        }
-        if (!isEmpty && param.type === 'json') {
-          try {
-            JSON.parse(value);
-          } catch (error) {
-            return `${param.label} must be valid JSON`;
-          }
-        }
-      }
-      return null;
+      const error = validateMacroParams(this.paramList, this.currentParams);
+      if (!error) return null;
+      return this.$t(`pageEditor.macroEditor.validation.${error.code}`, { label: error.param.label });
     },
     async saveParams() {
       if (!this.currentParams || this.saving) return false;
       const validationError = this.validateParams();
       if (validationError) {
-        showToast(validationError, 'Invalid macro parameters', 'warning');
+        showToast(validationError, this.$t('pageEditor.macroEditor.invalidParams'), 'warning');
         return false;
       }
       const api = this.pluginApi;
       this.saving = true;
       try {
-        const parameters = Object.fromEntries(Object.entries(this.currentParams)
-          .map(([name, value]) => [name, String(value ?? '')]));
+        const parameters = serializeMacroParams(this.currentParams);
         if (this.macroDefinition.storeParamsInDatabase) {
           const saved = await PluginService.saveMacroState(
             this.pageId,
@@ -343,7 +287,11 @@ export default {
         return true;
       } catch (error) {
         console.error('Failed to save macro params:', error);
-        showToast('Failed to save macro parameters', 'Error', 'warning');
+        showToast(
+          this.$t('pageEditor.macroEditor.errors.saveFailed'),
+          this.$t('pageEditor.macroEditor.error'),
+          'warning'
+        );
         return false;
       } finally {
         if (this.pluginApi === api) this.saving = false;
@@ -361,12 +309,20 @@ export default {
             if (response.status === 200) {
               this.attachmentPickerItems = response.data || [];
             } else {
-              showToast(`status:${response.status}`, 'Error when loading attachments', 'warning');
+              showToast(
+                this.$t('pageEditor.macroEditor.attachmentPicker.loadHttpError', { status: response.status }),
+                this.$t('pageEditor.macroEditor.error'),
+                'warning'
+              );
             }
           })
           .catch(error => {
             console.error('Failed to load attachments:', error);
-            showToast('Failed to load attachments', 'Error', 'warning');
+            showToast(
+              this.$t('pageEditor.macroEditor.attachmentPicker.loadFailed'),
+              this.$t('pageEditor.macroEditor.error'),
+              'warning'
+            );
           })
           .then(() => {
             this.attachmentPickerLoading = false;

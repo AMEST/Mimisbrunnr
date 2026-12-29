@@ -41,6 +41,7 @@
     <p><strong>ParamDefinitions</strong> is a JSON array of field descriptions. It replaces the obsolete <code>Params</code> list and drives labels, types, validation, groups and default values in the macro parameters dialog.</p>
     <p>Supported types: <code>text</code>, <code>textarea</code>, <code>code</code>, <code>json</code>, <code>number</code>, <code>boolean</code>, <code>select</code>, <code>date</code> and <code>attachment</code>. Select fields require <code>Options</code>. Stored or inline values take precedence over <code>DefaultValue</code>, followed by legacy <code>DefaultValues</code>.</p>
     <p>Definition fields: <code>Name</code>, <code>Type</code>, <code>Label</code>, <code>Help</code>, <code>Rows</code>, <code>Pattern</code>, <code>Required</code>, <code>Advanced</code>, <code>Group</code>, <code>Options</code>, <code>DefaultValue</code>.</p>
+    <p>Definition limits: <code>Name</code>, <code>Label</code>, <code>Group</code> and select option values may contain at most 255 characters; <code>Help</code> and <code>Pattern</code> at most 1024; <code>DefaultValue</code> at most 4096; <code>Rows</code> must be between 1 and 100. Names and select options must be unique, select fields need non-empty options, and <code>Pattern</code> must be a valid regular expression. <code>Pattern</code> is validated both by the server (.NET <code>Regex</code>) and by the editor and browser (JavaScript <code>RegExp</code>), so use the common subset of regex syntax and avoid engine-specific constructs such as atomic groups, conditionals or .NET-only Unicode classes.</p>
     <pre>[
   {
     "Name": "title",
@@ -59,9 +60,10 @@
   }
 ]</pre>
     <p><strong>SharedCode</strong> is JavaScript shared by the parameters dialog and the rendered macro. It runs before inline scripts and can expose helpers through <code>MimisbrunnrPluginApi.helpers</code>.</p>
-    <p>Macro scripts receive <code>MimisbrunnrPluginApi</code> with <code>getParams()</code>, <code>getParam(name)</code>, <code>setParam(name, value)</code>, <code>save()</code>, <code>showToast(message, title, variant)</code>, <code>openAttachmentPicker(callback)</code>, <code>openEditor(url)</code>, <code>getContext()</code> and <code>onParamsChanged(handler)</code>.</p>
-    <p>For anonymous readers, macro scripts receive inline parameters, saved parameters and defaults declared with <code>DefaultValue</code>. The server also applies legacy <code>DefaultValues</code> when rendering.</p>
-    <p><code>openAttachmentPicker(callback)</code> returns a Promise with the selected file name or <code>null</code> on cancel. The optional callback receives the same result. <code>onParamsChanged(handler)</code> listens for changes to the current macro and returns an unsubscribe function.</p>
+    <p>Macro scripts receive <code>MimisbrunnrPluginApi</code> with <code>getParams()</code>, <code>getParam(name)</code>, <code>setParam(name, value)</code>, <code>save()</code>, <code>showToast(message, title, variant)</code>, <code>openAttachmentPicker(callback)</code>, <code>openEditor(url)</code>, <code>t(key, params)</code>, <code>getLocale()</code>, <code>getContext()</code> and <code>onParamsChanged(handler)</code>.</p>
+    <p><strong>Default values and empty parameters:</strong> inline parameters are applied first, then saved parameters override them, then schema <code>DefaultValue</code> entries fill missing keys. An explicitly supplied empty string is preserved and blocks later defaults from replacing it. For anonymous readers, macro HTML and template rendering can use legacy <code>DefaultValues</code>, but the <code>params</code> map returned to browser scripts is captured before those legacy defaults are applied, so anonymous clients do not receive them. Authenticated render responses include legacy <code>DefaultValues</code> for compatibility. New plugins should declare defaults with <code>DefaultValue</code>.</p>
+    <p><strong>Global API:</strong> <code>window.MimisbrunnrPluginApi</code> is available in both editor and render modes, including inline HTML event handlers such as <code>onclick</code>. Rendered events are routed to the API of the macro container that produced them, so multiple macros on a page keep independent parameters and helpers. While the parameters dialog is open, its editor API takes precedence; closing the dialog clears it and restores the previous API. In render mode <code>setParam</code> updates only that macro's in-page parameters and <code>save()</code> resolves to <code>false</code>. Per-event routing lasts only for the synchronous event dispatch: for asynchronous work started by an inline handler (timers, promises, fetch callbacks), capture the API reference first with <code>const api = MimisbrunnrPluginApi</code> and use that reference inside the callback.</p>
+    <p><code>openAttachmentPicker(callback)</code> returns a Promise with the selected file name or <code>null</code> on cancel. The optional callback receives the same result. <code>onParamsChanged(handler)</code> listens for changes to the current macro and returns an unsubscribe function. <code>t(key, params)</code> localizes messages using <code>assets/lang.json</code> for the current UI locale; <code>getLocale()</code> returns that locale (for example <code>en</code> or <code>ru</code>).</p>
   </details>
 
   <div class="section">
@@ -296,9 +298,59 @@
             alert(`Macro ${macro.MacroIdentifier}: unsupported type ${type} for ${definition.Name}`);
             return false;
           }
-          if (type === 'select' && (!Array.isArray(definition.Options) || !definition.Options.length)) {
-            alert(`Macro ${macro.MacroIdentifier}: select param ${definition.Name} requires Options`);
+          if (definition.Name.length > 255) {
+            alert(`Macro ${macro.MacroIdentifier}: param name ${definition.Name} must be at most 255 characters`);
             return false;
+          }
+          if (definition.Label && definition.Label.length > 255) {
+            alert(`Macro ${macro.MacroIdentifier}: label for ${definition.Name} must be at most 255 characters`);
+            return false;
+          }
+          if (definition.Help && definition.Help.length > 1024) {
+            alert(`Macro ${macro.MacroIdentifier}: help for ${definition.Name} must be at most 1024 characters`);
+            return false;
+          }
+          if (definition.Group && definition.Group.length > 255) {
+            alert(`Macro ${macro.MacroIdentifier}: group for ${definition.Name} must be at most 255 characters`);
+            return false;
+          }
+          if (definition.DefaultValue && typeof definition.DefaultValue === 'string' && definition.DefaultValue.length > 4096) {
+            alert(`Macro ${macro.MacroIdentifier}: default value for ${definition.Name} must be at most 4096 characters`);
+            return false;
+          }
+          if (definition.Rows !== undefined && definition.Rows !== null && (!Number.isInteger(definition.Rows) || definition.Rows < 1 || definition.Rows > 100)) {
+            alert(`Macro ${macro.MacroIdentifier}: rows for ${definition.Name} must be an integer between 1 and 100`);
+            return false;
+          }
+          if (definition.Pattern) {
+            if (definition.Pattern.length > 1024) {
+              alert(`Macro ${macro.MacroIdentifier}: pattern for ${definition.Name} must be at most 1024 characters`);
+              return false;
+            }
+            try {
+              new RegExp(definition.Pattern);
+            } catch (error) {
+              alert(`Macro ${macro.MacroIdentifier}: invalid pattern for ${definition.Name}: ${error.message}`);
+              return false;
+            }
+          }
+          if (type === 'select') {
+            if (!Array.isArray(definition.Options) || !definition.Options.length) {
+              alert(`Macro ${macro.MacroIdentifier}: select param ${definition.Name} requires Options`);
+              return false;
+            }
+            const optionSet = new Set();
+            for (const option of definition.Options) {
+              if (typeof option !== 'string' || !option.trim() || option.length > 255) {
+                alert(`Macro ${macro.MacroIdentifier}: select param ${definition.Name} options must be non-empty strings of at most 255 characters`);
+                return false;
+              }
+              if (optionSet.has(option)) {
+                alert(`Macro ${macro.MacroIdentifier}: duplicate option ${option} for ${definition.Name}`);
+                return false;
+              }
+              optionSet.add(option);
+            }
           }
         }
       }

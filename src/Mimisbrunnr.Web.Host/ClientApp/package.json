@@ -8,7 +8,8 @@
     "lint": "vue-cli-service lint",
     "demo": "node ../../../docs/demo/server.js",
     "demo:quickstart": "node ../../../docs/demo/server.js --quickstart --port 4322",
-    "test:pwa": "node --test tests/ServiceWorkerTests.cjs tests/ServiceWorkerUpdatesTests.cjs"
+    "test": "node --test tests/*.cjs",
+    "test:pwa": "node --test tests/ServiceWorkerTests.cjs tests/ServiceWorkerUpdatesTests.cjs tests/ScriptRunnerTests.cjs"
   },
   "dependencies": {
     "bootstrap": "4.6.1",
