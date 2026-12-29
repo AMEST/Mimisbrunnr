@@ -10,7 +10,7 @@ COPY . ./
 COPY --from=version /version /build/version
 RUN apt-get update -yq ;\
 	apt-get install curl gnupg ca-certificates -yq ;\
-	curl -sL https://deb.nodesource.com/setup_20.x | bash - ;\
+	curl -sL https://deb.nodesource.com/setup_24.x | bash - ;\
 	apt-get install -y nodejs
 
 RUN sed -i -e "s/<Version>0-develop<\/Version>/<Version>$(cat version | cut -c2- )<\/Version>/g" src/Mimisbrunnr.Web.Host/Mimisbrunnr.Web.Host.csproj;\
